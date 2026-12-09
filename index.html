@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Control de Vuelo • Bitácora</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            crema: '#F7F4EC',
+            cremaOscuro: '#E7DEC8',
+            salvia: '#8C9A76',
+            salviaOscuro: '#5C694B',
+            tinta: '#2F3329'
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #F7F4EC;
+      background-image: radial-gradient(#D8CEB8 1px, transparent 1px);
+      background-size: 20px 20px;
+      color: #2F3329;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4 font-sans">
+
+  <!-- PANTALLA DE BLOQUEO -->
+  <section id="pantalla-bloqueo" class="w-full max-w-md bg-[#FAF8F3] rounded-3xl shadow-xl border border-cremaOscuro overflow-hidden">
+    <div class="bg-salvia text-white px-6 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-2 text-xs font-semibold tracking-wider uppercase">
+        <span>✈</span>
+        <span>CONTROL DE VUELO • FACH</span>
+      </div>
+      <span class="bg-white/20 text-[11px] font-semibold px-3 py-1 rounded-full tracking-wide uppercase">
+        Acceso Privado
+      </span>
+    </div>
+
+    <div class="p-6 sm:p-8 text-center">
+      <p class="text-[11px] font-bold tracking-[0.2em] text-salviaOscuro uppercase mb-2">
+        Verificación de Piloto
+      </p>
+      <h1 class="font-serif italic text-4xl text-tinta mb-3">
+        Antes de despegar...
+      </h1>
+      <p class="text-sm text-tinta/75 italic mb-6">
+        “Para abrir nuestro buzón de entregas y cartas secretas, demuestra que recuerdas nuestra fecha clave.”
+      </p>
+
+      <div class="bg-[#EFECE3] rounded-2xl p-4 mb-6 border border-cremaOscuro/70">
+        <p class="text-[10px] font-bold tracking-[0.18em] text-tinta/60 uppercase mb-1">
+          Pregunta de Seguridad
+        </p>
+        <p id="texto-pregunta" class="font-serif font-semibold text-lg text-tinta">
+          ¿Qué día y mes comenzó esta etapa?
+        </p>
+      </div>
+
+      <form id="form-acceso" class="space-y-4 text-left">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="select-dia" class="block text-[11px] font-bold tracking-wider text-tinta/70 uppercase mb-1.5">
+              Día
+            </label>
+            <select id="select-dia" required class="w-full rounded-xl border border-cremaOscuro bg-white px-3.5 py-3 text-sm text-tinta focus:outline-none focus:ring-2 focus:ring-salvia">
+              <option value="">Elegir día...</option>
+            </select>
+          </div>
+          <div>
+            <label for="select-mes" class="block text-[11px] font-bold tracking-wider text-tinta/70 uppercase mb-1.5">
+              Mes
+            </label>
+            <select id="select-mes" required class="w-full rounded-xl border border-cremaOscuro bg-white px-3.5 py-3 text-sm text-tinta focus:outline-none focus:ring-2 focus:ring-salvia">
+              <option value="">Elegir mes...</option>
+              <option value="Enero">Enero</option>
+              <option value="Febrero">Febrero</option>
+              <option value="Marzo">Marzo</option>
+              <option value="Abril">Abril</option>
+              <option value="Mayo">Mayo</option>
+              <option value="Junio">Junio</option>
+              <option value="Julio">Julio</option>
+              <option value="Agosto">Agosto</option>
+              <option value="Septiembre">Septiembre</option>
+              <option value="Octubre">Octubre</option>
+              <option value="Noviembre">Noviembre</option>
+              <option value="Diciembre">Diciembre</option>
+            </select>
+          </div>
+        </div>
+
+        <p id="mensaje-pista" class="hidden text-xs text-salviaOscuro bg-salvia/15 border border-salvia/30 rounded-xl px-3.5 py-2.5 leading-relaxed"></p>
+
+        <button type="submit" class="w-full bg-salviaOscuro hover:bg-tinta text-white font-semibold py-3.5 px-5 rounded-xl shadow transition flex items-center justify-center gap-2">
+          <span>Verificar y abrir bitácora</span>
+          <span>✈</span>
+        </button>
+      </form>
+
+      <div class="mt-6 pt-4 border-t border-dashed border-salvia/50 flex items-center justify-between text-[11px] text-tinta/60">
+        <span>VUELO: #NOSOTROS-02</span>
+        <button type="button" id="btn-abrir-editora" class="underline hover:text-salviaOscuro transition">
+          Soy la autora (Editar)
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTENIDO PRINCIPAL DE LA BITÁCORA -->
+  <main id="contenido-bitacora" class="hidden w-full max-w-2xl bg-[#FAF8F3] rounded-3xl shadow-xl border border-cremaOscuro p-6 sm:p-8 space-y-6">
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-cremaOscuro pb-4">
+      <div>
+        <p class="text-xs font-bold tracking-widest text-salviaOscuro uppercase">Bitácora Desbloqueada • 23 de Enero</p>
+        <h2 class="font-serif italic text-3xl text-tinta mt-1">Nuestras Entregas</h2>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" id="btn-editar-desde-dentro" class="text-xs font-semibold px-3.5 py-2 rounded-xl border border-cremaOscuro bg-white hover:bg-cremaOscuro/40 transition">
+          Editar configuración
+        </button>
+        <button type="button" id="btn-bloquear" class="text-xs font-semibold px-3.5 py-2 rounded-xl bg-salvia text-white hover:bg-salviaOscuro transition">
+          Bloquear
+        </button>
+      </div>
+    </div>
+
+    <div id="lista-entregas" class="space-y-4"></div>
+  </main>
+
+  <!-- MODAL DE LA AUTORA -->
+  <div id="modal-editora" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-[#FAF8F3] w-full max-w-lg rounded-3xl border border-cremaOscuro shadow-2xl p-6 max-h-[90vh] overflow-y-auto space-y-4">
+      <div class="flex items-center justify-between border-b border-cremaOscuro pb-3">
+        <h3 class="font-serif text-2xl text-tinta">Configuración de la Autora</h3>
+        <button type="button" id="btn-cerrar-modal" class="text-sm font-bold text-tinta/60 hover:text-tinta px-2 py-1">✕</button>
+      </div>
+
+      <form id="form-editora" class="space-y-4 text-sm">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-tinta/80 mb-1">Día secreto</label>
+            <input id="input-dia-secreto" type="number" min="1" max="31" class="w-full rounded-xl border border-cremaOscuro bg-white px-3 py-2" required />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-tinta/80 mb-1">Mes secreto</label>
+            <select id="input-mes-secreto" class="w-full rounded-xl border border-cremaOscuro bg-white px-3 py-2">
+              <option value="Enero">Enero</option>
+              <option value="Febrero">Febrero</option>
+              <option value="Marzo">Marzo</option>
+              <option value="Abril">Abril</option>
+              <option value="Mayo">Mayo</option>
+              <option value="Junio">Junio</option>
+              <option value="Julio">Julio</option>
+              <option value="Agosto">Agosto</option>
+              <option value="Septiembre">Septiembre</option>
+              <option value="Octubre">Octubre</option>
+              <option value="Noviembre">Noviembre</option>
+              <option value="Diciembre">Diciembre</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-tinta/80 mb-1">Pregunta</label>
+          <input id="input-pregunta" type="text" class="w-full rounded-xl border border-cremaOscuro bg-white px-3 py-2" required />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-tinta/80 mb-1">Pista al equivocarse</label>
+          <textarea id="input-pista" rows="2" class="w-full rounded-xl border border-cremaOscuro bg-white px-3 py-2" required></textarea>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-tinta/80 mb-1">Primera entrega / carta</label>
+          <textarea id="input-carta-1" rows="4" class="w-full rounded-xl border border-cremaOscuro bg-white px-3 py-2"></textarea>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="btn-cancelar-modal" class="px-4 py-2 rounded-xl border border-cremaOscuro text-tinta font-medium">
+            Cancelar
+          </button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-salviaOscuro text-white font-semibold hover:bg-tinta transition">
+            Guardar cambios
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const CONFIG_INICIAL = {
+      diaSecreto: '23',
+      mesSecreto: 'Enero',
+      pregunta: '¿Qué día y mes comenzó esta etapa?',
+      pista: 'Pista: No es el día de nuestro pololeo, es el día en que comenzó esta etapa.',
+      entregas: [
+        {
+          titulo: 'Entrega 01 • El comienzo de esta etapa',
+          fecha: '23 de Enero',
+          mensaje: 'Aquí comienza este rincón especial dedicado a tu camino y a todo lo que hemos construido juntos.'
+        }
+      ]
+    };
+
+    const STORAGE_KEY = 'bitacora_fach_config_v1';
+
+    function cargarConfig() {
+      try {
+        const guardada = localStorage.getItem(STORAGE_KEY);
+        if (!guardada) return structuredClone(CONFIG_INICIAL);
+        return { ...structuredClone(CONFIG_INICIAL), ...JSON.parse(guardada) };
+      } catch {
+        return structuredClone(CONFIG_INICIAL);
+      }
+    }
+
+    let config = cargarConfig();
+
+    const selectDia = document.getElementById('select-dia');
+    for (let d = 1; d <= 31; d++) {
+      const opt = document.createElement('option');
+      opt.value = String(d);
+      opt.textContent = String(d);
+      selectDia.appendChild(opt);
+    }
+
+    const pantallaBloqueo = document.getElementById('pantalla-bloqueo');
+    const contenidoBitacora = document.getElementById('contenido-bitacora');
+    const textoPregunta = document.getElementById('texto-pregunta');
+    const mensajePista = document.getElementById('mensaje-pista');
+    const listaEntregas = document.getElementById('lista-entregas');
+    const modalEditora = document.getElementById('modal-editora');
+
+    function renderizarInterfaz() {
+      textoPregunta.textContent = config.pregunta;
+      listaEntregas.innerHTML = '';
+      config.entregas.forEach((item) => {
+        const card = document.createElement('article');
+        card.className = 'bg-white rounded-2xl border border-cremaOscuro p-5 shadow-xs space-y-2';
+        card.innerHTML = `
+          <div class="flex items-center justify-between text-xs text-salviaOscuro font-semibold">
+            <span>${item.titulo}</span>
+            <span>${item.fecha}</span>
+          </div>
+          <p class="text-sm text-tinta/85 leading-relaxed whitespace-pre-line">${item.mensaje}</p>
+        `;
+        listaEntregas.appendChild(card);
+      });
+    }
+
+    function abrirModal() {
+      document.getElementById('input-dia-secreto').value = config.diaSecreto;
+      document.getElementById('input-mes-secreto').value = config.mesSecreto;
+      document.getElementById('input-pregunta').value = config.pregunta;
+      document.getElementById('input-pista').value = config.pista;
+      document.getElementById('input-carta-1').value = config.entregas[0]?.mensaje || '';
+      modalEditora.classList.remove('hidden');
+    }
+
+    function cerrarModal() {
+      modalEditora.classList.add('hidden');
+    }
+
+    document.getElementById('btn-abrir-editora').addEventListener('click', abrirModal);
+    document.getElementById('btn-editar-desde-dentro').addEventListener('click', abrirModal);
+    document.getElementById('btn-cerrar-modal').addEventListener('click', cerrarModal);
+    document.getElementById('btn-cancelar-modal').addEventListener('click', cerrarModal);
+
+    document.getElementById('form-editora').addEventListener('submit', (e) => {
+      e.preventDefault();
+      config.diaSecreto = String(document.getElementById('input-dia-secreto').value).trim();
+      config.mesSecreto = document.getElementById('input-mes-secreto').value;
+      config.pregunta = document.getElementById('input-pregunta').value.trim();
+      config.pista = document.getElementById('input-pista').value.trim();
+      if (!config.entregas[0]) {
+        config.entregas[0] = { titulo: 'Entrega 01', fecha: `${config.diaSecreto} de ${config.mesSecreto}`, mensaje: '' };
+      }
+      config.entregas[0].mensaje = document.getElementById('input-carta-1').value;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
+      renderizarInterfaz();
+      mensajePista.classList.add('hidden');
+      cerrarModal();
+    });
+
+    document.getElementById('form-acceso').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const diaElegido = selectDia.value;
+      const mesElegido = document.getElementById('select-mes').value;
+
+      if (diaElegido === String(config.diaSecreto) && mesElegido === config.mesSecreto) {
+        mensajePista.classList.add('hidden');
+        pantallaBloqueo.classList.add('hidden');
+        contenidoBitacora.classList.remove('hidden');
+      } else {
+        mensajePista.textContent = config.pista;
+        mensajePista.classList.remove('hidden');
+      }
+    });
+
+    document.getElementById('btn-bloquear').addEventListener('click', () => {
+      contenidoBitacora.classList.add('hidden');
+      pantallaBloqueo.classList.remove('hidden');
+      selectDia.value = '';
+      document.getElementById('select-mes').value = '';
+      mensajePista.classList.add('hidden');
+    });
+
+    renderizarInterfaz();
+  </script>
+</body>
+</html>
